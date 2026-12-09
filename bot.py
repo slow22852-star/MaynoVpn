@@ -11,7 +11,7 @@ from aiogram.types import (
     WebAppInfo
 )
 
-TOKEN = os.getenv("9050719463:AAGkm2Kc0loSTYj5Hn82yCF7bo4EYPSOlwo")
+TOKEN = os.getenv("BOT_TOKEN")
 APP_URL = "https://slow22852-star.github.io/MaynoVpn/"
 
 router = Router()
