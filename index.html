@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
+  <title>MaynoVpn</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #080808;
+      color: white;
+      font-family: Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+    .background {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at center, #303030 0%, #111 45%, #050505 100%);
+      z-index: -1;
+    }
+    main {
+      width: 100%;
+      max-width: 430px;
+      padding: 28px;
+    }
+    .logo {
+      font-size: 39px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      margin-bottom: 12px;
+    }
+    .subtitle {
+      color: #aaa;
+      font-size: 14px;
+      margin-bottom: 45px;
+    }
+    button {
+      width: 100%;
+      padding: 21px;
+      background: white;
+      color: black;
+      border: none;
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: 2px;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+    #status {
+      color: #aaa;
+      margin-top: 25px;
+      min-height: 22px;
+      font-size: 13px;
+    }
+    footer {
+      position: fixed;
+      bottom: 22px;
+      color: #666;
+      font-size: 11px;
+      letter-spacing: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="background"></div>
+
+  <main>
+    <div class="logo">MAYNO VPN</div>
+    <div class="subtitle">Добро пожаловать. Продолжите работу в нашем приложении.</div>
+
+    <button id="start">НАЧАТЬ РАБОТУ</button>
+    <div id="status"></div>
+  </main>
+
+  <footer>SECURE CONNECTION EXPERIENCE</footer>
+
+  <script>
+    const button = document.getElementById("start");
+    const status = document.getElementById("status");
+
+    button.addEventListener("click", () => {
+      button.disabled = true;
+      status.textContent = "Подготовка приложения...";
+
+      setTimeout(() => {
+        status.textContent =
+          "Приложение готово. Система выдачи ключей пока настраивается.";
+        button.disabled = false;
+      }, 1200);
+    });
+  </script>
+</body>
+</html>
