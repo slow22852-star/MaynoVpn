@@ -5,8 +5,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080808">
-
   <title>MaynoVpn</title>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
   <style>
     * {
@@ -43,12 +44,11 @@
       position: fixed;
       inset: 0;
       z-index: -2;
-      background:
-        linear-gradient(
-          180deg,
-          rgba(0,0,0,.38),
-          rgba(0,0,0,.58)
-        );
+      background: linear-gradient(
+        180deg,
+        rgba(0,0,0,.38),
+        rgba(0,0,0,.58)
+      );
     }
 
     .app {
@@ -178,7 +178,6 @@
 </head>
 
 <body>
-
   <div class="background">
     <video autoplay muted loop playsinline>
       <source src="assets/background.mp4" type="video/mp4">
@@ -188,7 +187,6 @@
   <div class="overlay"></div>
 
   <main class="app">
-
     <div class="logo">MAYNO VPN</div>
 
     <div class="subtitle">
@@ -201,7 +199,6 @@
     </button>
 
     <div class="loader-box" id="loaderBox">
-
       <div class="loader-title" id="loaderTitle">
         Подготовка...
       </div>
@@ -214,12 +211,8 @@
         <div class="progress" id="progress"></div>
       </div>
 
-      <div class="percentage" id="percentage">
-        0%
-      </div>
-
+      <div class="percentage" id="percentage">0%</div>
     </div>
-
   </main>
 
   <footer class="footer">
@@ -227,6 +220,8 @@
   </footer>
 
   <script>
+    const tg = window.Telegram?.WebApp;
+
     const button = document.getElementById("startButton");
     const loaderBox = document.getElementById("loaderBox");
     const loaderTitle = document.getElementById("loaderTitle");
@@ -236,56 +231,68 @@
 
     let started = false;
 
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    function updateProgress(value, title, description) {
+      loaderTitle.textContent = title;
+      loaderDescription.textContent = description;
+      progress.style.width = value + "%";
+      percentage.textContent = value + "%";
+    }
+
     button.addEventListener("click", async () => {
       if (started) return;
 
-      started = true;
-      button.disabled = true;
-      button.textContent = "ВЫПОЛНЯЕТСЯ...";
-      loaderBox.style.display = "block";
-
-      const steps = [
-        {
-          percent: 15,
-          title: "Запуск приложения",
-          description: "Подготавливаем MaynoVpn..."
-        },
-        {
-          percent: 35,
-          title: "Проверка системы",
-          description: "Проверяем доступность сервиса..."
-        },
-        {
-          percent: 60,
-          title: "Подключение к серверу",
-          description: "Ожидаем ответ VPN-сервера..."
-        },
-        {
-          percent: 85,
-          title: "Подготовка ключа",
-          description: "Ожидаем систему выдачи ключей..."
-        },
-        {
-          percent: 100,
-          title: "Интерфейс готов",
-          description: "Система ещё не подключена к серверу."
-        }
-      ];
-
-      for (const step of steps) {
-        loaderTitle.textContent = step.title;
-        loaderDescription.textContent = step.description;
-        progress.style.width = step.percent + "%";
-        percentage.textContent = step.percent + "%";
-
-        await new Promise(resolve => setTimeout(resolve, 900));
+      if (!tg || !tg.initData) {
+        loaderBox.style.display = "block";
+        updateProgress(
+          0,
+          "Откройте через Telegram",
+          "Запустите Mini App из бота MaynoVpn."
+        );
+        return;
       }
 
-      button.textContent = "ПОПРОБОВАТЬ СНОВА";
-      button.disabled = false;
-      started = false;
+      started = true;
+      button.disabled = true;
+      button.textContent = "ОТПРАВКА ЗАПРОСА...";
+      loaderBox.style.display = "block";
+
+      updateProgress(
+        20,
+        "Запуск проверки",
+        "Отправляем запрос боту..."
+      );
+
+      try {
+        await new Promise(resolve => setTimeout(resolve, 400));
+
+        updateProgress(
+          65,
+          "Запрос отправлен",
+          "Бот проверяет доступные прокси. Вернитесь в Telegram."
+        );
+
+        tg.sendData(JSON.stringify({
+          action: "check_proxies",
+          version: 1
+        }));
+
+      } catch (error) {
+        updateProgress(
+          0,
+          "Ошибка отправки",
+          "Закройте приложение и попробуйте снова."
+        );
+
+        button.disabled = false;
+        button.textContent = "ПОПРОБОВАТЬ СНОВА";
+        started = false;
+      }
     });
   </script>
-
 </body>
 </html>
